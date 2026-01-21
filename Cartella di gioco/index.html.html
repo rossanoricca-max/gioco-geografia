@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<!-- saved from url=(0066)file:///C:/Users/rossa/Downloads/gioco_calcoli_mentali%20(13).html -->
+<html lang="it"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geografia – Fiumi e Montagne</title>
+<link href="./Geografia – Fiumi e Montagne_files/css2" rel="stylesheet">
+<style>
+body{
+  margin:0;
+  min-height:100vh;
+  font-family:'Fredoka One',cursive;
+  /* SFONDO GEOGRAFICO CSS – OFFLINE */
+  background:
+    repeating-linear-gradient(
+      45deg,
+      #e2e8f0,
+      #e2e8f0 10px,
+      #cbd5e1 10px,
+      #cbd5e1 20px
+    ),
+    radial-gradient(circle at 30% 20%, rgba(34,197,94,0.25), transparent 40%),
+    radial-gradient(circle at 70% 70%, rgba(59,130,246,0.25), transparent 45%),
+    linear-gradient(180deg,#f1f5f9,#cbd5e1);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  color:#1f2937;
+}
+.container{
+  max-width:1100px;width:100%;
+  background:linear-gradient(180deg,#ffffff,#f1f5f9);
+  border-radius:26px;
+  padding:26px;
+  border:5px solid #1e40af;
+  box-shadow:0 25px 60px rgba(0,0,0,.35)
+}
+h1{text-align:center;color:#1e3a8a;font-size:36px;margin:0}
+.lead{text-align:center;color:#334155;margin:8px 0 18px}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+input{font-size:20px;padding:10px 14px;border-radius:14px;border:2px solid #64748b;background:#f8fafc;color:#0f172a}
+.progress{flex:1;height:14px;background:#e5e7eb;border-radius:10px;overflow:hidden}
+.bar{height:100%;width:0;background:linear-gradient(90deg,#2563eb,#0ea5e9)}
+.mapbox{text-align:center;margin:16px 0}
+.mapbox img{max-width:100%;border-radius:18px;border:3px solid #64748b}
+.question{font-size:26px;text-align:center;margin:14px 0;color:#1f2937}
+.answers{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.btn{
+  font-size:26px;padding:28px;border-radius:24px;
+  border:3px solid #1e40af;
+  background:linear-gradient(180deg,#f8fafc,#e0f2fe);
+  color:#0f172a;cursor:pointer;
+  box-shadow:0 6px 0 #94a3b8
+}
+.btn.correct{background:#bbf7d0;border-color:#22c55e}
+.btn.wrong{background:#fecaca;border-color:#ef4444}
+.controls{text-align:center;margin-top:18px}
+.big{font-size:20px;padding:12px 22px;border-radius:16px;border:3px solid #475569;background:#e2e8f0;color:#0f172a;cursor:pointer}
+footer{text-align:center;margin-top:14px;color:#334155}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Geografia del Territorio 🗺️</h1>
+<p class="lead">Osserva la cartina e riconosci fiumi (cerchi) e montagne (triangoli)</p>
+<div class="top">
+  <div>Nome: <input id="player" placeholder="Scrivi il nome"></div>
+  <div style="display:flex;align-items:center;gap:10px">
+    <span id="count">0/10</span>
+    <div class="progress"><div class="bar" id="bar"></div></div>
+    <span>Punti: <span id="score">0</span></span>
+  </div>
+</div>
+
+<!-- IMPORTANTE:
+     Metti l'immagine della cartina NELLA STESSA CARTELLA di questo file HTML
+     e chiamala esattamente: mappa.png
+-->
+<div style="display:grid;grid-template-columns:1.2fr 1fr;gap:20px;align-items:start">
+  <div class="mapbox">
+    <img src="./Geografia – Fiumi e Montagne_files/mappa.png" alt="Cartina geografica con fiumi e montagne">
+  </div>
+  <div id="game"></div>
+</div>
+
+<div class="controls">
+  <button class="big" onclick="startGame()">Inizia</button>
+  <button class="big" onclick="downloadPDF()">Scarica PDF</button>
+</div>
+&lt;
+</div>
+
+<script src="./Geografia – Fiumi e Montagne_files/jspdf.umd.min.js.download"></script>
+<script>
+const TOTAL=10;
+const fiumi={A:'Fiume Tresa',B:'Fiume Magliasina',C:'Fiume Vedeggio',D:'Fiume Cassarate',E:'Fiume Mara'};
+const montagne={A:'Monte Ceneri',B:'Monte Tamaro',C:'Gradiccioli',D:'Monte Ferraro',E:'Monte Lema',F:'Monte Sassalto',G:'San Zeno',H:'Monte Bigorio',I:'Monte Bar',L:'Camoghé',M:'Gazzirola',N:'Denti della Vecchia',O:'Monte Boglia',P:'Monte Bré',Q:'S. Salvatore',R:'Sighignola',S:'Generoso'};
+let i=0,score=0,name='',log=[],questions=[];
+
+function shuffle(a){return a.sort(()=>Math.random()-0.5)}
+
+function generateQuestions(){
+  const f=Object.entries(fiumi).map(([k,v])=>({type:'Fiume',label:k,answer:v,all:Object.values(fiumi)}));
+  const m=Object.entries(montagne).map(([k,v])=>({type:'Montagna',label:k,answer:v,all:Object.values(montagne)}));
+  questions=shuffle([...f,...m]).slice(0,TOTAL);
+}
+
+function startGame(){name=document.getElementById('player').value||'Senza nome';i=0;score=0;log=[];generateQuestions();next();}
+
+function next(){
+  if(i>=TOTAL){endGame();return;}
+  const q=questions[i];
+  document.getElementById('count').textContent=(i+1)+'/10';
+  document.getElementById('score').textContent=score;
+  document.getElementById('bar').style.width=(i/TOTAL*100)+'%';
+
+  let opts=new Set([q.answer]);
+  while(opts.size<4){opts.add(q.all[Math.floor(Math.random()*q.all.length)]);}  
+  opts=shuffle([...opts]);
+
+  document.getElementById('game').innerHTML=
+    `<div class='question'>${q.type==='Fiume' ? 'Qual è il fiume' : 'Qual è la montagna'} indicat${q.type==='Fiume' ? 'o' : 'a'} con la lettera <b>${q.label}</b>?</div>`+
+    `<div class='answers'>${opts.map(o=>`<button class='btn' onclick='answer("${o}","${q.answer}",this)'>${o}</button>`).join('')}</div>`;
+}
+
+function answer(val,correct,btn){
+  const ok=val===correct;
+  if(ok){score++;btn.classList.add('correct');}else btn.classList.add('wrong');
+  log.push({domanda:correct,scelto:val,ok});
+  document.querySelectorAll('.btn').forEach(b=>b.disabled=true);
+  setTimeout(()=>{i++;next();},900);
+}
+
+function endGame(){
+  document.getElementById('bar').style.width='100%';
+  document.getElementById('game').innerHTML=`<div class='question'>${name}, hai finito!<br>Punteggio: ${score}/10</div>`;
+}
+
+function downloadPDF(){
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({unit:'pt',format:'a4'});
+  let y=50;
+  doc.setFontSize(18);doc.text('Resoconto – Geografia',40,y);y+=20;
+  doc.setFontSize(12);doc.text('Nome: '+name,40,y);y+=16;
+  doc.text('Data: '+new Date().toLocaleString('it-IT'),40,y);y+=20;
+  doc.text(`Punteggio: ${score}/10`,40,y);y+=24;
+  log.forEach((r,idx)=>{doc.text(`${idx+1}) ${r.domanda} – scelto: ${r.scelto} – ${r.ok?'OK':'NO'}`,40,y);y+=16;});
+  doc.save('resoconto-geografia.pdf');
+}
+</script>
+
+
+</body></html>
